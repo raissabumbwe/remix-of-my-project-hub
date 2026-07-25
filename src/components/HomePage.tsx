@@ -82,32 +82,34 @@ const ArticleCard = ({
   return (
     <motion.button
       onClick={onClick}
-      className="flex gap-3 py-3 text-left w-full border-b border-border"
+      className="flex gap-3 py-3 text-left w-full border-b border-border items-stretch"
       whileTap={{ scale: 0.98 }}
     >
-      {isVideoUrl(article.image_url) ? (
-        <video
-          src={article.image_url!}
-          className="w-28 h-24 rounded-md object-cover flex-shrink-0"
-          muted
-          playsInline
-          loop
-          autoPlay
-          preload="metadata"
-        />
-      ) : article.image_url ? (
-        <img
-          src={article.image_url}
-          alt={article.title.replace(/<[^>]*>/g, "")}
-          className="w-28 h-24 rounded-md object-cover flex-shrink-0"
-          loading="lazy"
-        />
-      ) : (
-        <div className="w-28 h-24 rounded-md bg-secondary flex items-center justify-center flex-shrink-0">
-          <span className="text-2xl">📰</span>
-        </div>
-      )}
-      <div className="flex-1 min-w-0">
+      <div className="w-28 min-h-24 rounded-md overflow-hidden flex-shrink-0">
+        {isVideoUrl(article.image_url) ? (
+          <video
+            src={article.image_url!}
+            className="w-full h-full object-cover"
+            muted
+            playsInline
+            loop
+            autoPlay
+            preload="metadata"
+          />
+        ) : article.image_url ? (
+          <img
+            src={article.image_url}
+            alt={article.title.replace(/<[^>]*>/g, "")}
+            className="w-full h-full object-cover"
+            loading="lazy"
+          />
+        ) : (
+          <div className="w-full h-full bg-secondary flex items-center justify-center">
+            <span className="text-2xl">📰</span>
+          </div>
+        )}
+      </div>
+      <div className="flex-1 min-w-0 flex flex-col justify-between">
         <div className="font-display text-base font-extrabold text-foreground leading-snug">
           {truncateTitle(article.title)}
         </div>
