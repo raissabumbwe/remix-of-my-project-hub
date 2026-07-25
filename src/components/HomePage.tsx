@@ -82,13 +82,13 @@ const ArticleCard = ({
   return (
     <motion.button
       onClick={onClick}
-      className="flex gap-3 p-3 bg-card rounded-xl shadow-card text-left w-full"
+      className="flex gap-3 py-3 text-left w-full border-b border-border"
       whileTap={{ scale: 0.98 }}
     >
       {isVideoUrl(article.image_url) ? (
         <video
           src={article.image_url!}
-          className="w-24 h-20 rounded-lg object-cover flex-shrink-0"
+          className="w-28 h-24 rounded-md object-cover flex-shrink-0"
           muted
           playsInline
           loop
@@ -99,22 +99,19 @@ const ArticleCard = ({
         <img
           src={article.image_url}
           alt={article.title.replace(/<[^>]*>/g, "")}
-          className="w-24 h-20 rounded-lg object-cover flex-shrink-0"
+          className="w-28 h-24 rounded-md object-cover flex-shrink-0"
           loading="lazy"
         />
       ) : (
-        <div className="w-24 h-20 rounded-lg bg-secondary flex items-center justify-center flex-shrink-0">
+        <div className="w-28 h-24 rounded-md bg-secondary flex items-center justify-center flex-shrink-0">
           <span className="text-2xl">📰</span>
         </div>
       )}
       <div className="flex-1 min-w-0">
-        <span className="text-[10px] font-bold text-primary uppercase">
-          {article.category}
-        </span>
-        <div className="text-sm font-semibold text-foreground mt-0.5 leading-snug">
+        <div className="font-display text-base font-extrabold text-foreground leading-snug">
           {truncateTitle(article.title)}
         </div>
-        <p className="text-xs text-muted-foreground mt-1 flex items-center gap-1">
+        <p className="text-[11px] text-muted-foreground mt-1.5 flex items-center gap-1">
           <Clock className="w-3 h-3" /> {timeAgo(article.created_at)}
         </p>
       </div>
