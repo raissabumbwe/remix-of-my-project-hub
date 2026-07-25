@@ -558,7 +558,7 @@ const HomePage = ({ initialCategory, onCategoryReset }: { initialCategory?: stri
           </p>
         </div>
       ) : (
-        <div className="px-4 space-y-3">
+        <div className="px-4">
           {filteredArticles.map((article) => (
             <ArticleCard
               key={article.id}
