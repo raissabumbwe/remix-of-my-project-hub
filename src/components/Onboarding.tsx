@@ -68,16 +68,6 @@ const ExploreScreen = ({ onStart }: { onStart: () => void }) => {
         />
         <div className="absolute inset-0 bg-hero-gradient" />
         <div className="relative z-10 flex flex-col items-center justify-end h-full pb-32 px-6 text-center">
-          <motion.h1
-            className="text-4xl md:text-5xl font-display font-bold text-primary-foreground mb-4 leading-tight"
-            initial={{ opacity: 0, y: 30 }}
-            animate={{ opacity: 1, y: 0 }}
-            transition={{ delay: 0.3 }}
-          >
-            Explorez la RDC,
-            <br />
-            cœur de l'Afrique
-          </motion.h1>
           <motion.p
             className="text-primary-foreground/80 text-base mb-8 max-w-sm"
             initial={{ opacity: 0 }}
