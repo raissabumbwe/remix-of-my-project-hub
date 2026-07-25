@@ -1,7 +1,7 @@
 import { useState, useEffect } from "react";
 
 import { motion, AnimatePresence } from "framer-motion";
-import logo from "@/assets/logo-infoslight.png";
+import logo from "@/assets/logo-infoslight_3.png";
 
 interface OnboardingProps {
   onComplete: () => void;
@@ -15,7 +15,7 @@ const SplashScreen = ({ onNext }: { onNext: () => void }) => {
 
   return (
     <motion.div
-      className="fixed inset-0 z-50 flex flex-col items-center justify-center bg-[hsl(0,85%,40%)]"
+      className="fixed inset-0 z-50 flex flex-col items-center justify-center bg-[#6b7280]"
       initial={{ opacity: 0 }}
       animate={{ opacity: 1 }}
       exit={{ opacity: 0, scale: 0.95 }}
@@ -30,7 +30,7 @@ const SplashScreen = ({ onNext }: { onNext: () => void }) => {
         transition={{ delay: 0.3, type: "spring", stiffness: 200 }}
       />
       <motion.p
-        className="text-primary-foreground text-xl font-medium"
+        className="text-white text-xl font-medium"
         initial={{ opacity: 0, y: 20 }}
         animate={{ opacity: 1, y: 0 }}
         transition={{ delay: 0.8 }}
@@ -38,7 +38,7 @@ const SplashScreen = ({ onNext }: { onNext: () => void }) => {
         Bienvenue sur Infoslight.cd
       </motion.p>
       <motion.p
-        className="text-primary-foreground/70 text-sm mt-2 uppercase tracking-widest"
+        className="text-white/70 text-sm mt-2 uppercase tracking-widest"
         initial={{ opacity: 0 }}
         animate={{ opacity: 1 }}
         transition={{ delay: 1.2 }}
