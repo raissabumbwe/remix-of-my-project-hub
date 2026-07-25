@@ -444,43 +444,55 @@ const ArticlesPanel = () => {
           </CardContent>
         </Card>
       ) : (
-        articles.map((article) => (
-          <Card key={article.id} className="border-border/50 shadow-sm overflow-hidden hover:shadow-md transition-shadow">
-            <CardContent className="p-0">
-              <div className="flex items-stretch">
-                {article.image_url && (
-                  <div className="w-20 flex-shrink-0">
-                    <img src={article.image_url} alt="" className="w-full h-full object-cover" />
-                  </div>
-                )}
-                <div className="flex-1 p-3 flex items-center gap-2">
-                  <div className="flex-1 min-w-0">
-                    <p className="text-sm font-semibold text-foreground line-clamp-1">{stripHtml(article.title)}</p>
-                    <div className="flex items-center gap-2 mt-1.5">
-                      <span className="px-2 py-0.5 rounded-full bg-primary/10 text-primary text-[10px] font-bold">
-                        {article.category}
-                      </span>
-                      <span className={`px-2 py-0.5 rounded-full text-[10px] font-bold ${article.published ? "bg-green-500/10 text-green-600" : "bg-muted text-muted-foreground"}`}>
-                        {article.published ? "✓ Publié" : "Brouillon"}
-                      </span>
+        articles.map((article) => {
+          const articleIsVideo = article.image_url ? /\.(mp4|webm|mov|avi|mkv|3gp)$/i.test(article.image_url) : false;
+          return (
+            <Card key={article.id} className="border-border/50 shadow-sm overflow-hidden hover:shadow-md transition-shadow">
+              <CardContent className="p-0">
+                <div className="flex items-stretch">
+                  {article.image_url && (
+                    <div className="w-20 flex-shrink-0 relative bg-secondary">
+                      {articleIsVideo ? (
+                        <>
+                          <video src={article.image_url} preload="metadata" muted className="w-full h-full object-cover" />
+                          <div className="absolute inset-0 flex items-center justify-center bg-black/20 pointer-events-none">
+                            <Play className="w-6 h-6 text-white fill-white drop-shadow-md" />
+                          </div>
+                        </>
+                      ) : (
+                        <img src={article.image_url} alt="" className="w-full h-full object-cover" />
+                      )}
                     </div>
-                    <p className="text-[10px] text-muted-foreground mt-1">
-                      {new Date(article.created_at).toLocaleDateString("fr-FR")} · {article.author}
-                    </p>
-                  </div>
-                  <div className="flex flex-col gap-1">
-                    <button onClick={() => setEditing(article)} className="p-2 hover:bg-primary/10 rounded-xl transition-colors">
-                      <Edit className="w-4 h-4 text-primary" />
-                    </button>
-                    <button onClick={() => deleteArticle(article.id)} className="p-2 hover:bg-destructive/10 rounded-xl transition-colors">
-                      <Trash2 className="w-4 h-4 text-destructive" />
-                    </button>
+                  )}
+                  <div className="flex-1 p-3 flex items-center gap-2">
+                    <div className="flex-1 min-w-0">
+                      <p className="text-sm font-semibold text-foreground line-clamp-1">{stripHtml(article.title)}</p>
+                      <div className="flex items-center gap-2 mt-1.5">
+                        <span className="px-2 py-0.5 rounded-full bg-primary/10 text-primary text-[10px] font-bold">
+                          {article.category}
+                        </span>
+                        <span className={`px-2 py-0.5 rounded-full text-[10px] font-bold ${article.published ? "bg-green-500/10 text-green-600" : "bg-muted text-muted-foreground"}`}>
+                          {article.published ? "✓ Publié" : "Brouillon"}
+                        </span>
+                      </div>
+                      <p className="text-[10px] text-muted-foreground mt-1">
+                        {new Date(article.created_at).toLocaleDateString("fr-FR")} · {article.author}
+                      </p>
+                    </div>
+                    <div className="flex flex-col gap-1">
+                      <button onClick={() => setEditing(article)} className="p-2 hover:bg-primary/10 rounded-xl transition-colors">
+                        <Edit className="w-4 h-4 text-primary" />
+                      </button>
+                      <button onClick={() => deleteArticle(article.id)} className="p-2 hover:bg-destructive/10 rounded-xl transition-colors">
+                        <Trash2 className="w-4 h-4 text-destructive" />
+                      </button>
+                    </div>
                   </div>
                 </div>
-              </div>
-            </CardContent>
-          </Card>
-        ))
+              </CardContent>
+            </Card>
+          );
+        })
       )}
     </div>
   );
