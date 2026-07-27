@@ -14,6 +14,7 @@ import RichTextEditor from "@/components/RichTextEditor";
 import { Card, CardContent, CardHeader, CardTitle } from "@/components/ui/card";
 import { Progress } from "@/components/ui/progress";
 import { Switch } from "@/components/ui/switch";
+import loginLogo from "@/assets/logo-infoslight_3.png";
 
 type AdminTab = "stats" | "articles" | "tv" | "radio" | "live" | "users" | "library" | "explorer";
 
@@ -118,7 +119,12 @@ const AdminDashboard = ({ onBack }: AdminDashboardProps) => {
           <button onClick={onBack} className="p-2 -ml-2 rounded-full bg-primary-foreground/10 backdrop-blur-sm">
             <ChevronLeft className="w-5 h-5 text-primary-foreground" />
           </button>
-          <div className="text-center flex-1">
+          <div className="text-center flex-1 flex flex-col items-center">
+            <img
+              src={loginLogo}
+              alt="Infoslight.cd"
+              className="h-9 w-auto object-contain mb-1 drop-shadow-sm"
+            />
             <h1 className="text-base font-bold text-primary-foreground tracking-tight">
               Tableau de bord
             </h1>
