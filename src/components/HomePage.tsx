@@ -110,8 +110,13 @@ const ArticleCard = ({
         )}
       </div>
       <div className="flex-1 min-w-0 flex flex-col justify-between">
-        <div className="font-display text-base font-extrabold text-foreground leading-snug">
-          {truncateTitle(article.title)}
+        <div>
+          <span className="inline-block px-2 py-0.5 bg-primary/10 text-primary text-[10px] font-bold rounded mb-1.5">
+            {article.category}
+          </span>
+          <div className="font-display text-base font-extrabold text-foreground leading-snug">
+            {truncateTitle(article.title)}
+          </div>
         </div>
         <p className="text-[11px] text-muted-foreground mt-1.5 flex items-center gap-1">
           <Clock className="w-3 h-3" /> {timeAgo(article.created_at)}
