@@ -14,6 +14,7 @@ import RichTextEditor from "@/components/RichTextEditor";
 import { Card, CardContent, CardHeader, CardTitle } from "@/components/ui/card";
 import { Progress } from "@/components/ui/progress";
 import { Switch } from "@/components/ui/switch";
+import loginLogo from "@/assets/logo-infoslight_3.png";
 
 type AdminTab = "stats" | "articles" | "tv" | "radio" | "live" | "users" | "library" | "explorer";
 
