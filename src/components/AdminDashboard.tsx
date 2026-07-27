@@ -49,29 +49,30 @@ const AdminDashboard = ({ onBack }: AdminDashboardProps) => {
       animate={{ opacity: 1 }}
       className="fixed inset-0 z-50 bg-background flex flex-col"
     >
-      {/* Modern Header with gradient */}
-      <div className="relative bg-gradient-to-r from-primary to-[hsl(var(--brand-blue-light))] px-4 pt-3 pb-16">
-        <div className="flex items-center justify-between">
-          <button onClick={onBack} className="p-2 -ml-2 rounded-full bg-primary-foreground/10 backdrop-blur-sm">
-            <ChevronLeft className="w-5 h-5 text-primary-foreground" />
-          </button>
-          <div className="text-center flex-1">
-            <h1 className="text-base font-bold text-primary-foreground tracking-tight">
-              Tableau de bord
-            </h1>
-            <p className="text-xs text-primary-foreground/70">Administration</p>
-          </div>
-          <button
-            onClick={handleLogout}
-            className="p-2 rounded-full bg-primary-foreground/10 backdrop-blur-sm"
+      {/* Content */}
+      <div className="flex-1 overflow-y-auto pt-4 pb-6">
+        <AnimatePresence mode="wait">
+          <motion.div
+            key={activeTab}
+            initial={{ opacity: 0, y: 8 }}
+            animate={{ opacity: 1, y: 0 }}
+            exit={{ opacity: 0, y: -8 }}
+            transition={{ duration: 0.2 }}
           >
-            <LogOut className="w-4 h-4 text-primary-foreground" />
-          </button>
-        </div>
+            {activeTab === "stats" && <StatsPanel />}
+            {activeTab === "articles" && <ArticlesPanel />}
+            {activeTab === "users" && <UsersPanel />}
+            {activeTab === "live" && <LivePanel />}
+            {activeTab === "tv" && <TVPanel />}
+            {activeTab === "radio" && <RadioPanel />}
+            {activeTab === "library" && <LibraryPanel />}
+            {activeTab === "explorer" && <ExplorerPanel />}
+          </motion.div>
+        </AnimatePresence>
       </div>
 
-      {/* Tab bar floating over header */}
-      <div className="-mt-10 mx-2 sm:mx-3 bg-card rounded-2xl shadow-lg border border-border/50 overflow-hidden z-10 relative">
+      {/* Tab bar */}
+      <div className="mx-2 sm:mx-3 mb-2 bg-card rounded-2xl shadow-lg border border-border/50 overflow-hidden z-10 relative">
         <div className="flex overflow-x-auto hide-scrollbar">
           {tabs.map((tab) => {
             const Icon = tab.icon;
@@ -111,26 +112,25 @@ const AdminDashboard = ({ onBack }: AdminDashboardProps) => {
         </div>
       </div>
 
-      {/* Content */}
-      <div className="flex-1 overflow-y-auto pt-4 pb-6">
-        <AnimatePresence mode="wait">
-          <motion.div
-            key={activeTab}
-            initial={{ opacity: 0, y: 8 }}
-            animate={{ opacity: 1, y: 0 }}
-            exit={{ opacity: 0, y: -8 }}
-            transition={{ duration: 0.2 }}
+      {/* Modern Header with gradient - now at the bottom */}
+      <div className="relative bg-gradient-to-r from-primary to-[hsl(var(--brand-blue-light))] px-4 pt-3 pb-4 rounded-t-3xl">
+        <div className="flex items-center justify-between">
+          <button onClick={onBack} className="p-2 -ml-2 rounded-full bg-primary-foreground/10 backdrop-blur-sm">
+            <ChevronLeft className="w-5 h-5 text-primary-foreground" />
+          </button>
+          <div className="text-center flex-1">
+            <h1 className="text-base font-bold text-primary-foreground tracking-tight">
+              Tableau de bord
+            </h1>
+            <p className="text-xs text-primary-foreground/70">Administration</p>
+          </div>
+          <button
+            onClick={handleLogout}
+            className="p-2 rounded-full bg-primary-foreground/10 backdrop-blur-sm"
           >
-            {activeTab === "stats" && <StatsPanel />}
-            {activeTab === "articles" && <ArticlesPanel />}
-            {activeTab === "users" && <UsersPanel />}
-            {activeTab === "live" && <LivePanel />}
-            {activeTab === "tv" && <TVPanel />}
-            {activeTab === "radio" && <RadioPanel />}
-            {activeTab === "library" && <LibraryPanel />}
-            {activeTab === "explorer" && <ExplorerPanel />}
-          </motion.div>
-        </AnimatePresence>
+            <LogOut className="w-4 h-4 text-primary-foreground" />
+          </button>
+        </div>
       </div>
     </motion.div>
   );
