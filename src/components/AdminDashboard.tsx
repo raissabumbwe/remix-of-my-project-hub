@@ -1781,7 +1781,7 @@ const RdcInfoPanel = () => {
 
       <div>
         <label className="block text-xs font-semibold text-muted-foreground mb-1">Historique de la RDC</label>
-        <RichTextEditor value={form.history_html} onChange={(v) => setForm({ ...form, history_html: v })} placeholder="Racontez l'histoire de la RDC..." />
+        <RichTextEditor content={form.history_html} onChange={(v) => setForm({ ...form, history_html: v })} />
       </div>
 
       <button
