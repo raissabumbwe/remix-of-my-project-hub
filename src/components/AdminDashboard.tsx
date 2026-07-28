@@ -1678,4 +1678,122 @@ const ModernInput = ({
   </div>
 );
 
+/* ===== RDC Info Panel ===== */
+const RdcInfoPanel = () => {
+  const [loading, setLoading] = useState(true);
+  const [saving, setSaving] = useState(false);
+  const [uploading, setUploading] = useState(false);
+  const [row, setRow] = useState<Tables<"rdc_info"> | null>(null);
+  const [form, setForm] = useState({
+    area: "",
+    population: "",
+    capital: "",
+    currency: "",
+    history_html: "",
+    hero_image_url: "" as string | null,
+  });
+
+  useEffect(() => {
+    (async () => {
+      const { data } = await supabase.from("rdc_info").select("*").order("updated_at", { ascending: false }).limit(1).maybeSingle();
+      if (data) {
+        setRow(data);
+        setForm({
+          area: data.area,
+          population: data.population,
+          capital: data.capital,
+          currency: data.currency,
+          history_html: data.history_html ?? "",
+          hero_image_url: data.hero_image_url,
+        });
+      }
+      setLoading(false);
+    })();
+  }, []);
+
+  const handleImage = async (file: File) => {
+    setUploading(true);
+    const ext = file.name.split(".").pop();
+    const path = `rdc/${Date.now()}.${ext}`;
+    const { error } = await supabase.storage.from("article-media").upload(path, file, { upsert: true });
+    if (error) { toast.error("Erreur upload"); setUploading(false); return; }
+    const { data } = supabase.storage.from("article-media").getPublicUrl(path);
+    setForm((f) => ({ ...f, hero_image_url: data.publicUrl }));
+    setUploading(false);
+  };
+
+  const save = async () => {
+    if (!row) return;
+    setSaving(true);
+    const { error } = await supabase.from("rdc_info").update({
+      area: form.area, population: form.population, capital: form.capital,
+      currency: form.currency, history_html: form.history_html, hero_image_url: form.hero_image_url,
+    }).eq("id", row.id);
+    setSaving(false);
+    if (error) { toast.error("Erreur: " + error.message); return; }
+    toast.success("Informations RDC mises à jour");
+  };
+
+  if (loading) return <div className="flex justify-center py-12"><Loader2 className="w-6 h-6 animate-spin text-primary" /></div>;
+
+  return (
+    <div className="px-4 space-y-4">
+      <div>
+        <h2 className="text-lg font-bold text-foreground">Informations sur la RDC</h2>
+        <p className="text-xs text-muted-foreground">Modifier les faits et l'historique affichés sur la page Explorer</p>
+      </div>
+
+      <Card className="border-border/50">
+        <CardContent className="p-4 space-y-3">
+          <label className="block text-xs font-semibold text-muted-foreground">Image d'en-tête</label>
+          {form.hero_image_url && (
+            <img src={form.hero_image_url} alt="Hero RDC" className="w-full h-40 object-cover rounded-xl" />
+          )}
+          <label className="flex items-center justify-center gap-2 h-11 border-2 border-dashed border-border rounded-xl cursor-pointer hover:border-primary transition-colors">
+            {uploading ? <Loader2 className="w-4 h-4 animate-spin" /> : <Image className="w-4 h-4" />}
+            <span className="text-xs font-medium">{form.hero_image_url ? "Changer l'image" : "Ajouter une image"}</span>
+            <input type="file" accept="image/*" className="hidden" onChange={(e) => e.target.files?.[0] && handleImage(e.target.files[0])} />
+          </label>
+          {form.hero_image_url && (
+            <button onClick={() => setForm((f) => ({ ...f, hero_image_url: null }))} className="text-xs text-destructive">Supprimer l'image</button>
+          )}
+        </CardContent>
+      </Card>
+
+      <div className="grid grid-cols-2 gap-3">
+        {([
+          ["area", "Superficie"],
+          ["population", "Population"],
+          ["capital", "Capitale"],
+          ["currency", "Monnaie"],
+        ] as const).map(([k, label]) => (
+          <div key={k}>
+            <label className="block text-xs font-semibold text-muted-foreground mb-1">{label}</label>
+            <input
+              type="text"
+              value={form[k]}
+              onChange={(e) => setForm({ ...form, [k]: e.target.value })}
+              className="w-full h-11 px-3 bg-card rounded-xl text-sm outline-none border border-border focus:border-primary"
+            />
+          </div>
+        ))}
+      </div>
+
+      <div>
+        <label className="block text-xs font-semibold text-muted-foreground mb-1">Historique de la RDC</label>
+        <RichTextEditor value={form.history_html} onChange={(v) => setForm({ ...form, history_html: v })} placeholder="Racontez l'histoire de la RDC..." />
+      </div>
+
+      <button
+        onClick={save}
+        disabled={saving}
+        className="w-full h-12 bg-primary text-primary-foreground rounded-2xl font-bold flex items-center justify-center gap-2 disabled:opacity-60"
+      >
+        {saving ? <Loader2 className="w-4 h-4 animate-spin" /> : <Save className="w-4 h-4" />}
+        Enregistrer
+      </button>
+    </div>
+  );
+};
+
 export default AdminDashboard;
