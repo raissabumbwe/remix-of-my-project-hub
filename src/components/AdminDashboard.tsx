@@ -16,7 +16,7 @@ import { Progress } from "@/components/ui/progress";
 import { Switch } from "@/components/ui/switch";
 import loginLogo from "@/assets/logo-infoslight_3.png";
 
-type AdminTab = "stats" | "articles" | "tv" | "radio" | "live" | "users" | "library" | "explorer";
+type AdminTab = "stats" | "articles" | "tv" | "radio" | "live" | "users" | "library" | "explorer" | "rdc";
 
 const stripHtml = (h: string) => (h ?? "").replace(/<[^>]*>/g, "").trim();
 
@@ -42,6 +42,7 @@ const AdminDashboard = ({ onBack }: AdminDashboardProps) => {
     { id: "radio" as const, label: "Radio", icon: Radio },
     { id: "library" as const, label: "Bibliothèque", icon: BookOpen },
     { id: "explorer" as const, label: "Explorer", icon: Compass },
+    { id: "rdc" as const, label: "RDC Info", icon: Globe },
   ];
 
   return (
@@ -68,6 +69,7 @@ const AdminDashboard = ({ onBack }: AdminDashboardProps) => {
             {activeTab === "radio" && <RadioPanel />}
             {activeTab === "library" && <LibraryPanel />}
             {activeTab === "explorer" && <ExplorerPanel />}
+            {activeTab === "rdc" && <RdcInfoPanel />}
           </motion.div>
         </AnimatePresence>
       </div>
