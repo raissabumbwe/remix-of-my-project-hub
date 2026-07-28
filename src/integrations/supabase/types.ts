@@ -325,6 +325,39 @@ export type Database = {
         }
         Relationships: []
       }
+      rdc_info: {
+        Row: {
+          area: string
+          capital: string
+          currency: string
+          hero_image_url: string | null
+          history_html: string
+          id: string
+          population: string
+          updated_at: string
+        }
+        Insert: {
+          area?: string
+          capital?: string
+          currency?: string
+          hero_image_url?: string | null
+          history_html?: string
+          id?: string
+          population?: string
+          updated_at?: string
+        }
+        Update: {
+          area?: string
+          capital?: string
+          currency?: string
+          hero_image_url?: string | null
+          history_html?: string
+          id?: string
+          population?: string
+          updated_at?: string
+        }
+        Relationships: []
+      }
       tv_channels: {
         Row: {
           created_at: string
