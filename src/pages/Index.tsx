@@ -80,8 +80,14 @@ const Index = () => {
     }
   };
 
-  // Show nothing while auth is loading
-  if (loading) return null;
+  // Pendant le chargement de la session, on affiche l'écran d'accueil au lieu d'un écran vide
+  if (loading) {
+    return (
+      <div className="min-h-screen bg-background max-w-lg mx-auto relative">
+        {showOnboarding && <Onboarding onComplete={handleOnboardingComplete} />}
+      </div>
+    );
+  }
 
   // Show auth page if not logged in (after onboarding)
   const needsAuth = !user && !showOnboarding;
