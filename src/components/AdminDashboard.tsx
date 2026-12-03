@@ -116,7 +116,7 @@ const AdminDashboard = ({ onBack }: AdminDashboardProps) => {
       </div>
 
       {/* Modern Header with gradient - now at the bottom */}
-      <div className="relative bg-gradient-to-r from-primary to-[hsl(var(--brand-blue-light))] px-4 pt-3 pb-4 rounded-t-3xl">
+      <div className="relative bg-[hsl(var(--auth-surface))] px-4 pt-3 pb-4 rounded-t-3xl">
         <div className="flex items-center justify-between">
           <button onClick={onBack} className="p-2 -ml-2 rounded-full bg-primary-foreground/10 backdrop-blur-sm">
             <ChevronLeft className="w-5 h-5 text-primary-foreground" />
