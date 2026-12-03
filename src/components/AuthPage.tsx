@@ -2,7 +2,7 @@ import { useState } from "react";
 import { motion } from "framer-motion";
 import { Loader2, Eye, EyeOff } from "lucide-react";
 import { supabase } from "@/integrations/supabase/client";
-import logo from "@/assets/logo-infoslight_3.png";
+import logo from "@/assets/logo-infoslight-transparent.png.asset.json";
 import { toast } from "sonner";
 
 interface AuthPageProps {
@@ -65,7 +65,7 @@ const AuthPage = ({ onSuccess }: AuthPageProps) => {
       className="fixed inset-0 z-40 bg-[#6b7280] flex flex-col"
     >
       <div className="flex-1 flex flex-col items-center justify-center px-6">
-        <img src={logo} alt="Infoslight" className="h-20 object-contain mb-6" />
+        <img src={logo.url} alt="Infoslight" className="h-20 object-contain mb-6" />
         <h1 className="font-display text-2xl font-bold text-white mb-1">
           {mode === "login" ? "Bienvenue" : "Créer un compte"}
         </h1>

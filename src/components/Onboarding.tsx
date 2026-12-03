@@ -1,7 +1,7 @@
 import { useState, useEffect } from "react";
 
 import { motion, AnimatePresence } from "framer-motion";
-import logo from "@/assets/logo-infoslight_3.png";
+import logo from "@/assets/logo-infoslight-transparent.png.asset.json";
 
 interface OnboardingProps {
   onComplete: () => void;
@@ -22,7 +22,7 @@ const SplashScreen = ({ onNext }: { onNext: () => void }) => {
       transition={{ duration: 0.5 }}
     >
       <motion.img
-        src={logo}
+        src={logo.url}
         alt="Infoslight.cd"
         className="w-48 h-48 object-contain mb-6"
         initial={{ scale: 0.5, opacity: 0 }}

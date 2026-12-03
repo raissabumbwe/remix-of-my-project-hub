@@ -14,7 +14,7 @@ import RichTextEditor from "@/components/RichTextEditor";
 import { Card, CardContent, CardHeader, CardTitle } from "@/components/ui/card";
 import { Progress } from "@/components/ui/progress";
 import { Switch } from "@/components/ui/switch";
-import loginLogo from "@/assets/logo-infoslight_3.png";
+import loginLogo from "@/assets/logo-infoslight-transparent.png.asset.json";
 
 type AdminTab = "stats" | "articles" | "tv" | "radio" | "live" | "users" | "library" | "explorer" | "rdc";
 
@@ -123,7 +123,7 @@ const AdminDashboard = ({ onBack }: AdminDashboardProps) => {
           </button>
           <div className="text-center flex-1 flex flex-col items-center">
             <img
-              src={loginLogo}
+              src={loginLogo.url}
               alt="Infoslight.cd"
               className="h-9 w-auto object-contain mb-1 drop-shadow-sm"
             />
