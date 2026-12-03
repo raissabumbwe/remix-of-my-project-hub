@@ -51,6 +51,75 @@ const AdminDashboard = ({ onBack }: AdminDashboardProps) => {
       animate={{ opacity: 1 }}
       className="fixed inset-0 z-50 bg-background flex flex-col"
     >
+      {/* Fine gray band at the top: title + section icons */}
+      <div className="relative bg-[hsl(var(--auth-surface))] rounded-b-3xl shadow-lg z-20 overflow-hidden">
+        <div className="flex items-center justify-between px-3 h-10">
+          <button
+            onClick={onBack}
+            className="p-1.5 rounded-full bg-primary-foreground/10 backdrop-blur-sm active:scale-95 transition-transform"
+          >
+            <ChevronLeft className="w-4 h-4 text-primary-foreground" />
+          </button>
+          <div className="flex items-center gap-2 min-w-0">
+            <img
+              src={loginLogo.url}
+              alt="Infoslight.cd"
+              className="h-5 w-auto object-contain drop-shadow-sm"
+            />
+            <span className="text-[11px] font-bold text-primary-foreground tracking-tight truncate">
+              Tableau de bord
+            </span>
+          </div>
+          <button
+            onClick={handleLogout}
+            className="p-1.5 rounded-full bg-primary-foreground/10 backdrop-blur-sm active:scale-95 transition-transform"
+          >
+            <LogOut className="w-4 h-4 text-primary-foreground" />
+          </button>
+        </div>
+
+        {/* Icons row */}
+        <div className="relative border-t border-primary-foreground/10">
+          <div className="flex overflow-x-auto hide-scrollbar px-1">
+            {tabs.map((tab) => {
+              const Icon = tab.icon;
+              const isActive = activeTab === tab.id;
+              return (
+                <button
+                  key={tab.id}
+                  onClick={() => setActiveTab(tab.id)}
+                  className={`min-w-[52px] flex-shrink-0 flex flex-col items-center gap-0.5 py-1.5 px-1 text-[8px] font-semibold transition-all relative ${
+                    isActive
+                      ? "text-primary-foreground"
+                      : "text-primary-foreground/55 hover:text-primary-foreground/80"
+                  }`}
+                >
+                  <div className={`p-1 rounded-lg transition-all ${isActive ? "bg-primary-foreground/15" : ""}`}>
+                    <Icon className="w-4 h-4" />
+                  </div>
+                  <span className="truncate max-w-[58px]">{tab.label}</span>
+                  {isActive && (
+                    <motion.div
+                      layoutId="admin-tab-indicator"
+                      className="absolute bottom-0 left-3 right-3 h-0.5 bg-primary-foreground rounded-full"
+                    />
+                  )}
+                </button>
+              );
+            })}
+          </div>
+          {/* Scroll hint gradient + arrow */}
+          <div className="absolute right-0 top-0 bottom-0 w-7 bg-gradient-to-l from-[hsl(var(--auth-surface))] to-transparent pointer-events-none flex items-center justify-end pr-1 sm:hidden">
+            <motion.div
+              animate={{ x: [0, 4, 0] }}
+              transition={{ repeat: Infinity, duration: 1.2, ease: "easeInOut" }}
+            >
+              <ChevronLeft className="w-4 h-4 text-primary-foreground/70 rotate-180" />
+            </motion.div>
+          </div>
+        </div>
+      </div>
+
       {/* Content */}
       <div className="flex-1 overflow-y-auto pt-4 pb-6">
         <AnimatePresence mode="wait">
@@ -74,72 +143,6 @@ const AdminDashboard = ({ onBack }: AdminDashboardProps) => {
         </AnimatePresence>
       </div>
 
-      {/* Tab bar */}
-      <div className="mx-2 sm:mx-3 mb-2 bg-card rounded-2xl shadow-lg border border-border/50 overflow-hidden z-10 relative">
-        <div className="flex overflow-x-auto hide-scrollbar">
-          {tabs.map((tab) => {
-            const Icon = tab.icon;
-            const isActive = activeTab === tab.id;
-            return (
-              <button
-                key={tab.id}
-                onClick={() => setActiveTab(tab.id)}
-                className={`min-w-[56px] flex-shrink-0 flex flex-col items-center gap-0.5 py-2.5 px-1.5 text-[9px] sm:text-[10px] font-semibold transition-all relative ${
-                  isActive
-                    ? "text-primary"
-                    : "text-muted-foreground hover:text-foreground"
-                }`}
-              >
-                <div className={`p-1 rounded-lg transition-all ${isActive ? "bg-primary/10" : ""}`}>
-                  <Icon className="w-4 h-4" />
-                </div>
-                <span className="truncate max-w-[52px]">{tab.label}</span>
-                {isActive && (
-                  <motion.div
-                    layoutId="admin-tab-indicator"
-                    className="absolute bottom-0 left-1.5 right-1.5 h-0.5 bg-primary rounded-full"
-                  />
-                )}
-              </button>
-            );
-          })}
-        </div>
-        {/* Scroll hint gradient + arrow */}
-        <div className="absolute right-0 top-0 bottom-0 w-8 bg-gradient-to-l from-card to-transparent pointer-events-none flex items-center justify-end pr-1 sm:hidden">
-          <motion.div
-            animate={{ x: [0, 4, 0] }}
-            transition={{ repeat: Infinity, duration: 1.2, ease: "easeInOut" }}
-          >
-            <ChevronLeft className="w-4 h-4 text-muted-foreground rotate-180" />
-          </motion.div>
-        </div>
-      </div>
-
-      {/* Modern Header with gradient - now at the bottom */}
-      <div className="relative bg-[hsl(var(--auth-surface))] px-4 pt-3 pb-4 rounded-t-3xl">
-        <div className="flex items-center justify-between">
-          <button onClick={onBack} className="p-2 -ml-2 rounded-full bg-primary-foreground/10 backdrop-blur-sm">
-            <ChevronLeft className="w-5 h-5 text-primary-foreground" />
-          </button>
-          <div className="text-center flex-1 flex flex-col items-center">
-            <img
-              src={loginLogo.url}
-              alt="Infoslight.cd"
-              className="h-9 w-auto object-contain mb-1 drop-shadow-sm"
-            />
-            <h1 className="text-base font-bold text-primary-foreground tracking-tight">
-              Tableau de bord
-            </h1>
-            <p className="text-xs text-primary-foreground/70">Administration</p>
-          </div>
-          <button
-            onClick={handleLogout}
-            className="p-2 rounded-full bg-primary-foreground/10 backdrop-blur-sm"
-          >
-            <LogOut className="w-4 h-4 text-primary-foreground" />
-          </button>
-        </div>
-      </div>
     </motion.div>
   );
 };
