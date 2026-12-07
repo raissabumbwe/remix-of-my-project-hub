@@ -1,184 +1,105 @@
-import { useState, useEffect, useRef, useCallback } from "react";
-import { motion } from "framer-motion";
-import { Play, Loader2, Tv, Maximize, Minimize, X } from "lucide-react";
+import { useState, useEffect, useRef } from "react";
+import { Play, Loader2, Maximize, Minimize, Volume2, VolumeX } from "lucide-react";
 import { supabase } from "@/integrations/supabase/client";
-
-const getFacebookEmbedUrl = (url: string): string | null => {
-  if (!url) return null;
-  if (url.includes("facebook.com/plugins/video.php")) return url;
-  const encoded = encodeURIComponent(url);
-  return `https://www.facebook.com/plugins/video.php?href=${encoded}&show_text=false&autoplay=true&mute=0`;
-};
-
-interface LiveStream {
-  id: string;
-  title: string;
-  facebook_url: string;
-  is_active: boolean;
-}
+import { Button } from "@/components/ui/button";
+import { selectLiveSource, facebookPlayerUrl, type LiveSource } from "@/lib/live-playback";
+import standby from "@/assets/live-attente-opportunite.mp4.asset.json";
 
 const LiveTVPage = () => {
-  const [streams, setStreams] = useState<LiveStream[]>([]);
+  const [streams, setStreams] = useState<LiveSource[]>([]);
   const [loading, setLoading] = useState(true);
-  const [activeStream, setActiveStream] = useState<LiveStream | null>(null);
+  const [selectedId, setSelectedId] = useState<string>();
+  const [standbyUrl, setStandbyUrl] = useState(standby.url);
   const [isFullscreen, setIsFullscreen] = useState(false);
-  const playerRef = useRef<HTMLDivElement>(null);
+  const [muted, setMuted] = useState(true);
+  const videoRef = useRef<HTMLVideoElement>(null);
 
   useEffect(() => {
-    const fetchStreams = async () => {
-      setLoading(true);
-      const { data } = await supabase
-        .from("live_streams")
-        .select("*")
-        .eq("is_active", true)
-        .order("created_at", { ascending: false });
-      const list = (data ?? []) as LiveStream[];
-      setStreams(list);
-      if (list.length > 0) setActiveStream(list[0]);
+    let mounted = true;
+    const refresh = async () => {
+      const [liveResult, settingsResult] = await Promise.all([
+        supabase.from("live_streams").select("id,title,facebook_url,is_active").eq("is_active", true).order("created_at", { ascending: false }),
+        supabase.from("live_settings").select("standby_video_url").eq("id", 1).maybeSingle(),
+      ]);
+      if (!mounted) return;
+      if (!liveResult.error) setStreams(liveResult.data ?? []);
+      if (!settingsResult.error) setStandbyUrl(settingsResult.data?.standby_video_url || standby.url);
       setLoading(false);
     };
-    fetchStreams();
+    void refresh();
+    const timer = window.setInterval(refresh, 10000);
+    return () => { mounted = false; window.clearInterval(timer); };
   }, []);
 
-  const toggleFullscreen = useCallback(() => {
-    if (!isFullscreen) {
-      setIsFullscreen(true);
-      document.body.style.overflow = "hidden";
-    } else {
-      setIsFullscreen(false);
-      document.body.style.overflow = "";
-    }
-  }, [isFullscreen]);
-
   useEffect(() => {
-    const handleKey = (e: KeyboardEvent) => {
-      if (e.key === "Escape" && isFullscreen) {
-        setIsFullscreen(false);
-        document.body.style.overflow = "";
-      }
-    };
-    window.addEventListener("keydown", handleKey);
-    return () => {
-      window.removeEventListener("keydown", handleKey);
-      document.body.style.overflow = "";
-    };
+    if (!isFullscreen) return;
+    const previous = document.body.style.overflow;
+    document.body.style.overflow = "hidden";
+    const escape = (e: KeyboardEvent) => { if (e.key === "Escape") setIsFullscreen(false); };
+    window.addEventListener("keydown", escape);
+    return () => { document.body.style.overflow = previous; window.removeEventListener("keydown", escape); };
   }, [isFullscreen]);
 
-  const embedUrl = activeStream ? getFacebookEmbedUrl(activeStream.facebook_url) : null;
+  const activeStream = selectLiveSource(streams, selectedId);
+  const embedUrl = activeStream ? facebookPlayerUrl(activeStream.facebook_url, muted) : null;
 
   return (
     <div className="pb-20">
-      {/* Fullscreen overlay */}
-      {isFullscreen && embedUrl && (
-        <div className="fixed inset-0 z-[9999] bg-black flex items-center justify-center">
-          <iframe
-            src={embedUrl}
-            className="w-full h-full"
-            style={{ border: "none", overflow: "hidden" }}
-            allowFullScreen
-            allow="autoplay; clipboard-write; encrypted-media; picture-in-picture; web-share"
-          />
-          {/* Top bar overlay */}
-          <div className="absolute top-0 left-0 right-0 flex items-center justify-between px-4 py-3 bg-gradient-to-b from-black/70 to-transparent">
-            <div className="flex items-center gap-2">
-              <span className="flex items-center gap-1.5 px-3 py-1 bg-destructive rounded-full text-destructive-foreground text-xs font-bold">
-                <span className="w-2 h-2 bg-destructive-foreground rounded-full animate-pulse" />
-                EN DIRECT
-              </span>
-              <span className="text-white text-sm font-semibold truncate max-w-[200px]">
-                {activeStream?.title}
-              </span>
-            </div>
-            <button
-              onClick={toggleFullscreen}
-              className="p-2 bg-white/20 backdrop-blur rounded-full text-white hover:bg-white/30 transition-colors"
-            >
-              <Minimize className="w-5 h-5" />
-            </button>
-          </div>
-        </div>
-      )}
-
-      {/* Normal video player */}
-      <div ref={playerRef} className="relative bg-foreground aspect-video">
-        {loading ? (
-          <div className="absolute inset-0 flex items-center justify-center bg-secondary">
-            <Loader2 className="w-8 h-8 animate-spin text-muted-foreground" />
-          </div>
-        ) : embedUrl ? (
-          <>
-            <iframe
-              src={embedUrl}
-              className="absolute inset-0 w-full h-full"
-              style={{ border: "none", overflow: "hidden" }}
-              allowFullScreen
-              allow="autoplay; clipboard-write; encrypted-media; picture-in-picture; web-share"
+      <div className={isFullscreen ? "fixed inset-0 z-[9999] bg-foreground flex items-center justify-center" : "relative bg-foreground aspect-video"}>
+        <div className="relative w-full aspect-video max-h-full overflow-hidden">
+          {loading ? (
+            <div className="absolute inset-0 flex items-center justify-center bg-secondary"><Loader2 className="w-8 h-8 animate-spin text-muted-foreground" /></div>
+          ) : embedUrl ? (
+            <>
+              <iframe
+                title="Live Infoslight"
+                src={embedUrl}
+                className="absolute inset-0 w-full h-full border-0 pointer-events-none"
+                tabIndex={-1}
+                sandbox="allow-scripts allow-same-origin allow-presentation"
+                allow="autoplay; encrypted-media"
+                referrerPolicy="strict-origin-when-cross-origin"
+              />
+              <div className="absolute inset-0" aria-hidden="true" />
+            </>
+          ) : (
+            <video
+              ref={videoRef}
+              aria-label="Vidéo d’attente Infoslight"
+              src={standbyUrl}
+              className="w-full h-full aspect-video object-contain"
+              autoPlay muted={muted} loop playsInline preload="auto"
+              onCanPlay={() => { void videoRef.current?.play().catch(() => {}); }}
+              onError={() => { if (standbyUrl !== standby.url) setStandbyUrl(standby.url); }}
             />
-            {/* Overlay controls */}
-            <div className="absolute top-3 left-3 flex items-center gap-2 pointer-events-none">
-              <span className="flex items-center gap-1.5 px-3 py-1 bg-destructive rounded-full text-destructive-foreground text-xs font-bold">
-                <span className="w-2 h-2 bg-destructive-foreground rounded-full animate-pulse" />
-                EN DIRECT
-              </span>
+          )}
+          {embedUrl && (
+            <span className="absolute top-3 left-3 px-3 py-1 bg-destructive rounded-full text-destructive-foreground text-xs font-bold pointer-events-none">EN DIRECT</span>
+          )}
+          {!loading && (
+            <div className="absolute bottom-3 right-3 flex gap-2">
+              <Button size="icon" variant="ghost" aria-label={muted ? "Activer le son" : "Couper le son"} title={muted ? "Activer le son" : "Couper le son"} onClick={() => setMuted((value) => !value)} className="rounded-full bg-foreground/75 text-primary-foreground hover:bg-foreground/90 hover:text-primary-foreground">
+                {muted ? <VolumeX /> : <Volume2 />}
+              </Button>
+              <Button size="icon" variant="ghost" aria-label={isFullscreen ? "Quitter le plein écran" : "Plein écran"} title={isFullscreen ? "Quitter le plein écran" : "Plein écran"} onClick={() => setIsFullscreen((value) => !value)} className="rounded-full bg-foreground/75 text-primary-foreground hover:bg-foreground/90 hover:text-primary-foreground">
+                {isFullscreen ? <Minimize /> : <Maximize />}
+              </Button>
             </div>
-            <button
-              onClick={toggleFullscreen}
-              className="absolute top-3 right-3 p-2 bg-black/50 backdrop-blur-sm rounded-full text-white hover:bg-black/70 transition-colors z-10"
-            >
-              <Maximize className="w-4 h-4" />
-            </button>
-          </>
-        ) : (
-          <div className="absolute inset-0 flex flex-col items-center justify-center bg-secondary gap-3">
-            <Tv className="w-12 h-12 text-muted-foreground" />
-            <p className="text-sm text-muted-foreground text-center px-6">
-              Aucun live en cours. Revenez plus tard !
-            </p>
-          </div>
-        )}
+          )}
+        </div>
       </div>
-
-      {/* Stream info */}
       <div className="px-4 py-4">
-        {activeStream && (
-          <div className="bg-card rounded-xl p-4 shadow-card mb-4">
-            <h2 className="font-display text-lg font-bold text-foreground">
-              {activeStream.title}
-            </h2>
-            <p className="text-sm text-muted-foreground mt-1">
-              Diffusion en direct
-            </p>
-          </div>
-        )}
-
+        {activeStream && <h2 className="font-display text-lg font-bold text-foreground mb-4">{activeStream.title}</h2>}
         {streams.length > 1 && (
-          <>
-            <h3 className="font-display text-lg font-bold text-foreground mb-3">
-              Autres diffusions
-            </h3>
-            {streams
-              .filter((s) => s.id !== activeStream?.id)
-              .map((stream) => (
-                <motion.button
-                  key={stream.id}
-                  onClick={() => setActiveStream(stream)}
-                  className="w-full flex items-center gap-3 p-3 bg-card rounded-xl shadow-card mb-2 text-left"
-                  whileTap={{ scale: 0.98 }}
-                >
-                  <div className="w-10 h-10 rounded-lg bg-destructive/10 flex items-center justify-center">
-                    <Play className="w-5 h-5 text-destructive" fill="currentColor" />
-                  </div>
-                  <div>
-                    <p className="text-sm font-semibold text-foreground">{stream.title}</p>
-                    <p className="text-xs text-muted-foreground">En direct</p>
-                  </div>
-                </motion.button>
-              ))}
-          </>
+          <div className="space-y-2">
+            <h3 className="font-display text-lg font-bold text-foreground">Autres diffusions</h3>
+            {streams.filter((stream) => stream.id !== activeStream?.id).map((stream) => (
+              <Button key={stream.id} variant="secondary" onClick={() => setSelectedId(stream.id)} className="w-full justify-start h-auto py-3 whitespace-normal text-left"><Play />{stream.title}</Button>
+            ))}
+          </div>
         )}
       </div>
     </div>
   );
 };
-
 export default LiveTVPage;

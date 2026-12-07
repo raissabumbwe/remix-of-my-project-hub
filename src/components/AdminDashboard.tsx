@@ -15,6 +15,7 @@ import { Card, CardContent, CardHeader, CardTitle } from "@/components/ui/card";
 import { Progress } from "@/components/ui/progress";
 import { Switch } from "@/components/ui/switch";
 import loginLogo from "@/assets/logo-infoslight-transparent.png.asset.json";
+import LiveStandbySettings from "@/components/LiveStandbySettings";
 
 type AdminTab = "stats" | "articles" | "tv" | "radio" | "live" | "users" | "library" | "explorer" | "rdc";
 
@@ -795,7 +796,7 @@ const LivePanel = () => {
     <div className="px-4 space-y-4">
       <div className="flex items-center justify-between">
         <div>
-          <h2 className="text-lg font-bold text-foreground">Facebook Live</h2>
+          <h2 className="text-lg font-bold text-foreground">Live</h2>
           <p className="text-xs text-muted-foreground">{streams.length} live{streams.length > 1 ? "s" : ""} configuré{streams.length > 1 ? "s" : ""}</p>
         </div>
         <button onClick={() => setShowForm(true)} className="flex items-center gap-2 px-4 py-2.5 bg-gradient-to-r from-destructive to-[hsl(0,70%,50%)] text-primary-foreground text-xs font-bold rounded-xl shadow-md">
@@ -847,6 +848,7 @@ const LivePanel = () => {
           </Card>
         ))
       )}
+      <LiveStandbySettings />
     </div>
   );
 };

@@ -213,6 +213,25 @@ export type Database = {
         }
         Relationships: []
       }
+      live_settings: {
+        Row: {
+          id: number
+          standby_video_url: string | null
+          updated_at: string
+        }
+        ComputedFields: never
+        Insert: {
+          id?: number
+          standby_video_url?: string | null
+          updated_at?: string
+        }
+        Update: {
+          id?: number
+          standby_video_url?: string | null
+          updated_at?: string
+        }
+        Relationships: []
+      }
       live_streams: {
         Row: {
           created_at: string
