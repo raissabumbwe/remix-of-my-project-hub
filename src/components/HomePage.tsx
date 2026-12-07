@@ -1,6 +1,6 @@
 import { motion, AnimatePresence } from "framer-motion";
 import { useState, useEffect, useCallback } from "react";
-import { Clock, Share2, ChevronLeft, ChevronRight, Loader2, Heart, MessageCircle, Send, X } from "lucide-react";
+import { Clock, Share2, ChevronLeft, ChevronRight, Loader2, Heart, MessageCircle, Send, X, Play } from "lucide-react";
 import { supabase } from "@/integrations/supabase/client";
 import type { Tables } from "@/integrations/supabase/types";
 import { categories } from "@/data/mock-data";
@@ -35,6 +35,7 @@ const ArticleCard = ({
   onClick: () => void;
 }) => {
   const isVideoUrl = (url?: string | null) => !!url && /\.(mp4|webm|mov|avi|m4v|ogg)(\?.*)?$/i.test(url);
+  const containsVideo = isVideoUrl(article.image_url) || /<video\b/i.test(`${article.summary || ""} ${article.content || ""}`);
   if (featured) {
     return (
       <motion.button
@@ -85,10 +86,10 @@ const ArticleCard = ({
       className="flex gap-3 py-3 text-left w-full border-b border-border items-stretch"
       whileTap={{ scale: 0.98 }}
     >
-      <div className="w-28 min-h-24 rounded-md overflow-hidden flex-shrink-0">
+      <div className="relative w-28 min-h-24 rounded-md overflow-hidden flex-shrink-0">
         {isVideoUrl(article.image_url) ? (
           <video
-            src={article.image_url!}
+            src={article.image_url ?? undefined}
             className="w-full h-full object-cover"
             muted
             playsInline
@@ -107,6 +108,18 @@ const ArticleCard = ({
           <div className="w-full h-full bg-secondary flex items-center justify-center">
             <span className="text-2xl">📰</span>
           </div>
+        )}
+        {containsVideo && (
+          <span
+            role="img"
+            aria-label="Article avec vidéo"
+            title="Article avec vidéo"
+            className="absolute inset-0 flex items-center justify-center pointer-events-none"
+          >
+            <span className="flex h-9 w-9 shrink-0 items-center justify-center rounded-full bg-foreground/75 text-primary-foreground ring-1 ring-primary-foreground/70">
+              <Play className="h-4 w-4 fill-current" aria-hidden="true" />
+            </span>
+          </span>
         )}
       </div>
       <div className="flex-1 min-w-0 flex flex-col justify-between">
