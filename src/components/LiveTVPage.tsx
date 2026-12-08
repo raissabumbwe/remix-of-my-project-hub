@@ -42,11 +42,13 @@ const LiveTVPage = () => {
 
   const activeStream = selectLiveSource(streams, selectedId);
   const embedUrl = activeStream ? facebookPlayerUrl(activeStream.facebook_url, muted) : null;
+  // The supplied standby file has 160px black bars above and below its 720×960 picture.
+  const hasEmbeddedBars = standbyUrl.split("?")[0].endsWith("/live-attente-opportunite.mp4");
 
   return (
     <div className="pb-20">
       <div className={isFullscreen ? "fixed inset-0 z-[9999] bg-foreground flex items-center justify-center" : "relative bg-foreground aspect-video"}>
-        <div className="relative w-full aspect-video max-h-full overflow-hidden">
+        <div className={isFullscreen ? "relative w-full h-full overflow-hidden [container-type:size]" : "relative w-full aspect-video overflow-hidden [container-type:size]"}>
           {loading ? (
             <div className="absolute inset-0 flex items-center justify-center bg-secondary"><Loader2 className="w-8 h-8 animate-spin text-muted-foreground" /></div>
           ) : embedUrl ? (
@@ -67,7 +69,9 @@ const LiveTVPage = () => {
               ref={videoRef}
               aria-label="Vidéo d’attente Infoslight"
               src={standbyUrl}
-              className="w-full h-full aspect-video object-contain"
+              className={hasEmbeddedBars
+                ? "absolute left-1/2 top-1/2 -translate-x-1/2 -translate-y-1/2 w-[max(100cqw,75cqh)] max-w-none h-auto aspect-[9/16] object-cover"
+                : "absolute inset-0 w-full h-full object-cover"}
               autoPlay muted={muted} loop playsInline preload="auto"
               onCanPlay={() => { void videoRef.current?.play().catch(() => {}); }}
               onError={() => { if (standbyUrl !== standby.url) setStandbyUrl(standby.url); }}
