@@ -1,5 +1,5 @@
 import { useState, useEffect, useRef } from "react";
-import { Play, Loader2, Maximize, Minimize, Volume2, VolumeX } from "lucide-react";
+import { Play, Loader2, Maximize, Minimize, Volume2, VolumeX, RotateCw } from "lucide-react";
 import { supabase } from "@/integrations/supabase/client";
 import { Button } from "@/components/ui/button";
 import { selectLiveSource, facebookPlayerUrl, type LiveSource } from "@/lib/live-playback";
@@ -11,8 +11,39 @@ const LiveTVPage = () => {
   const [selectedId, setSelectedId] = useState<string>();
   const [standbyUrl, setStandbyUrl] = useState(standby.url);
   const [isFullscreen, setIsFullscreen] = useState(false);
+  const [landscape, setLandscape] = useState(false);
   const [muted, setMuted] = useState(true);
   const videoRef = useRef<HTMLVideoElement>(null);
+  const playerRef = useRef<HTMLDivElement>(null);
+
+  const closeFullscreen = () => {
+    setIsFullscreen(false);
+    setLandscape(false);
+    screen.orientation?.unlock?.();
+    if (document.fullscreenElement === playerRef.current) {
+      void document.exitFullscreen().catch(() => {});
+    }
+  };
+
+  const toggleLandscape = async () => {
+    if (landscape) {
+      closeFullscreen();
+      return;
+    }
+    setLandscape(true);
+    setIsFullscreen(true);
+    // Native rotation needs fullscreen on supported phones. CSS rotation is
+    // the fallback when fullscreen or orientation locking is unavailable.
+    try {
+      await playerRef.current?.requestFullscreen?.();
+      const orientation = screen.orientation as (ScreenOrientation & {
+        lock?: (orientation: "landscape") => Promise<void>;
+      }) | undefined;
+      await orientation?.lock?.("landscape");
+    } catch {
+      // The in-app landscape view remains available (including on iPhone).
+    }
+  };
 
   useEffect(() => {
     let mounted = true;
@@ -35,9 +66,18 @@ const LiveTVPage = () => {
     if (!isFullscreen) return;
     const previous = document.body.style.overflow;
     document.body.style.overflow = "hidden";
-    const escape = (e: KeyboardEvent) => { if (e.key === "Escape") setIsFullscreen(false); };
+    const escape = (e: KeyboardEvent) => { if (e.key === "Escape") closeFullscreen(); };
+    const fullscreenChange = () => { if (!document.fullscreenElement) closeFullscreen(); };
     window.addEventListener("keydown", escape);
-    return () => { document.body.style.overflow = previous; window.removeEventListener("keydown", escape); };
+    document.addEventListener("fullscreenchange", fullscreenChange);
+    const player = playerRef.current;
+    return () => {
+      document.body.style.overflow = previous;
+      window.removeEventListener("keydown", escape);
+      document.removeEventListener("fullscreenchange", fullscreenChange);
+      screen.orientation?.unlock?.();
+      if (document.fullscreenElement === player) void document.exitFullscreen().catch(() => {});
+    };
   }, [isFullscreen]);
 
   const activeStream = selectLiveSource(streams, selectedId);
@@ -47,8 +87,12 @@ const LiveTVPage = () => {
 
   return (
     <div className="pb-20">
-      <div className={isFullscreen ? "fixed inset-0 z-[9999] bg-foreground flex items-center justify-center" : "relative bg-foreground aspect-video"}>
-        <div className={isFullscreen ? "relative w-full h-full overflow-hidden [container-type:size]" : "relative w-full aspect-video overflow-hidden [container-type:size]"}>
+      <div ref={playerRef} className={isFullscreen ? "fixed inset-0 z-[9999] bg-foreground flex items-center justify-center overflow-hidden" : "relative bg-foreground aspect-video"}>
+        <div className={isFullscreen
+          ? landscape
+            ? "relative w-full h-full overflow-hidden [container-type:size] [@media(orientation:portrait)]:absolute [@media(orientation:portrait)]:w-[100dvh] [@media(orientation:portrait)]:h-[100dvw] [@media(orientation:portrait)]:rotate-90"
+            : "relative w-full h-full overflow-hidden [container-type:size]"
+          : "relative w-full aspect-video overflow-hidden [container-type:size]"}>
           {loading ? (
             <div className="absolute inset-0 flex items-center justify-center bg-secondary"><Loader2 className="w-8 h-8 animate-spin text-muted-foreground" /></div>
           ) : embedUrl ? (
@@ -85,7 +129,10 @@ const LiveTVPage = () => {
               <Button size="icon" variant="ghost" aria-label={muted ? "Activer le son" : "Couper le son"} title={muted ? "Activer le son" : "Couper le son"} onClick={() => setMuted((value) => !value)} className="rounded-full bg-foreground/75 text-primary-foreground hover:bg-foreground/90 hover:text-primary-foreground">
                 {muted ? <VolumeX /> : <Volume2 />}
               </Button>
-              <Button size="icon" variant="ghost" aria-label={isFullscreen ? "Quitter le plein écran" : "Plein écran"} title={isFullscreen ? "Quitter le plein écran" : "Plein écran"} onClick={() => setIsFullscreen((value) => !value)} className="rounded-full bg-foreground/75 text-primary-foreground hover:bg-foreground/90 hover:text-primary-foreground">
+              <Button size="icon" variant="ghost" aria-label={landscape ? "Quitter le mode paysage" : "Mode paysage"} title={landscape ? "Quitter le mode paysage" : "Mode paysage"} aria-pressed={landscape} onClick={() => { void toggleLandscape(); }} className="rounded-full bg-foreground/75 text-primary-foreground hover:bg-foreground/90 hover:text-primary-foreground">
+                <RotateCw />
+              </Button>
+              <Button size="icon" variant="ghost" aria-label={isFullscreen ? "Quitter le plein écran" : "Plein écran"} title={isFullscreen ? "Quitter le plein écran" : "Plein écran"} onClick={() => { if (isFullscreen) closeFullscreen(); else setIsFullscreen(true); }} className="rounded-full bg-foreground/75 text-primary-foreground hover:bg-foreground/90 hover:text-primary-foreground">
                 {isFullscreen ? <Minimize /> : <Maximize />}
               </Button>
             </div>
