@@ -32,8 +32,8 @@ const LiveTVPage = () => {
     }
     setLandscape(true);
     setIsFullscreen(true);
-    // Native rotation needs fullscreen on supported phones. CSS rotation is
-    // the fallback when fullscreen or orientation locking is unavailable.
+    // Native rotation needs fullscreen on supported phones. If it is unavailable,
+    // keep the player upright instead of rotating the whole app preview with CSS.
     try {
       await playerRef.current?.requestFullscreen?.();
       const orientation = screen.orientation as (ScreenOrientation & {
@@ -41,7 +41,7 @@ const LiveTVPage = () => {
       }) | undefined;
       await orientation?.lock?.("landscape");
     } catch {
-      // The in-app landscape view remains available (including on iPhone).
+      // Fullscreen remains available without disturbing the surrounding layout.
     }
   };
 
@@ -89,9 +89,7 @@ const LiveTVPage = () => {
     <div className="pb-20">
       <div ref={playerRef} className={isFullscreen ? "fixed inset-0 z-[9999] bg-foreground flex items-center justify-center overflow-hidden" : "relative bg-foreground aspect-video"}>
         <div className={isFullscreen
-          ? landscape
-            ? "relative w-full h-full overflow-hidden [container-type:size] [@media(orientation:portrait)]:absolute [@media(orientation:portrait)]:w-[100dvh] [@media(orientation:portrait)]:h-[100dvw] [@media(orientation:portrait)]:rotate-90"
-            : "relative w-full h-full overflow-hidden [container-type:size]"
+          ? "relative w-full h-full overflow-hidden [container-type:size]"
           : "relative w-full aspect-video overflow-hidden [container-type:size]"}>
           {loading ? (
             <div className="absolute inset-0 flex items-center justify-center bg-secondary"><Loader2 className="w-8 h-8 animate-spin text-muted-foreground" /></div>
