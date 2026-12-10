@@ -17,37 +17,42 @@ export default defineConfig(({ mode }) => ({
     react(),
     mode === "development" && componentTagger(),
     VitePWA({
+      filename: "sw.js",
       registerType: "autoUpdate",
-      includeAssets: ["favicon.ico", "robots.txt"],
+      injectRegister: null,
+      devOptions: { enabled: false },
+      manifest: false,
+      includeAssets: ["favicon.png", "apple-touch-icon.png", "robots.txt"],
       workbox: {
+        navigateFallback: "index.html",
         navigateFallbackDenylist: [/^\/~oauth/],
-        globPatterns: ["**/*.{js,css,html,ico,png,jpg,svg,woff,woff2}"],
-      },
-      manifest: {
-        name: "Infoslight.cd",
-        short_name: "Infoslight",
-        description: "Explorez la RDC, cœur de l'Afrique — Actualités, Live TV, FM Radio et plus",
-        theme_color: "#1565C0",
-        background_color: "#F7F8FA",
-        display: "standalone",
-        orientation: "portrait",
-        start_url: "/",
-        icons: [
+        globPatterns: ["**/*.{js,css,html,webmanifest,ico,png,jpg,svg,woff,woff2}"],
+        cleanupOutdatedCaches: true,
+        runtimeCaching: [
           {
-            src: "/pwa-192x192.png",
-            sizes: "192x192",
-            type: "image/png",
+            urlPattern: ({ request, url, sameOrigin }) =>
+              request.mode === "navigate"
+              && sameOrigin
+              && !url.pathname.startsWith("/~oauth"),
+            handler: "NetworkFirst",
+            options: {
+              cacheName: "infoslight-pages",
+              networkTimeoutSeconds: 5,
+            },
           },
           {
-            src: "/pwa-512x512.png",
-            sizes: "512x512",
-            type: "image/png",
-          },
-          {
-            src: "/pwa-512x512.png",
-            sizes: "512x512",
-            type: "image/png",
-            purpose: "maskable",
+            urlPattern: ({ url, sameOrigin }) =>
+              sameOrigin
+              && url.pathname.startsWith("/assets/")
+              && /-[A-Za-z0-9_-]{8,}\./.test(url.pathname),
+            handler: "CacheFirst",
+            options: {
+              cacheName: "infoslight-hashed-assets",
+              expiration: {
+                maxEntries: 60,
+                maxAgeSeconds: 30 * 24 * 60 * 60,
+              },
+            },
           },
         ],
       },

@@ -4,3 +4,8 @@
 - [x] Vérifier le remplacement automatique par un live et le retour à la vidéo (source live simulée ; aucun direct réel disponible pour le test).
 - [x] Installer la vidéo fournie « NOUVELLE OPPORTUNITÉ » comme vidéo d’attente.
 - [x] Stabiliser le mode paysage et le retour à l’affichage normal sans perturber l’aperçu.
+
+# PWA mobile
+- [x] Détecter Android et iOS et afficher une invitation d’installation adaptée.
+- [x] Utiliser le logo transparent pour les icônes Android, iOS et le favicon.
+- [x] Empêcher le cache PWA de perturber les aperçus et vérifier les deux parcours d’installation (installation native Android simulée ; aucun appareil physique disponible).
