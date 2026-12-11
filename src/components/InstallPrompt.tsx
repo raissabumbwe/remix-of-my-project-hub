@@ -2,8 +2,10 @@ import { useEffect, useMemo, useState } from "react";
 import { AnimatePresence, motion } from "framer-motion";
 import { Check, Download, MoreVertical, PlusSquare, Share2, Smartphone, X } from "lucide-react";
 import {
+  APP_INSTALL_REQUEST_EVENT,
   detectMobilePlatform,
   isInstalledPwa,
+  isSharedArticleLink,
   shouldOfferInstall,
 } from "@/lib/pwa-install";
 
@@ -31,16 +33,14 @@ const InstallPrompt = () => {
     () => detectMobilePlatform(navigator.userAgent, navigator.maxTouchPoints),
     [],
   );
+  const sharedArticle = useMemo(() => isSharedArticleLink(window.location.search), []);
 
   useEffect(() => {
-    const installed = isInstalledPwa(
+    const getInstalled = () => isInstalledPwa(
       window.matchMedia("(display-mode: standalone)").matches,
       (navigator as Navigator & { standalone?: boolean }).standalone === true,
     ) || localStorage.getItem(INSTALLED_KEY) === "true";
 
-    if (!shouldOfferInstall(platform, installed, readDismissal())) return;
-
-    const timer = window.setTimeout(() => setVisible(true), 1400);
     const handleInstallPrompt = (event: Event) => {
       event.preventDefault();
       setDeferredPrompt(event as BeforeInstallPromptEvent);
@@ -50,15 +50,30 @@ const InstallPrompt = () => {
       setVisible(false);
       setDeferredPrompt(null);
     };
+    const handleInstallRequest = () => {
+      if (platform.kind === "other" || getInstalled()) return;
+      setShowGuide(false);
+      setVisible(true);
+    };
 
     window.addEventListener("beforeinstallprompt", handleInstallPrompt);
     window.addEventListener("appinstalled", handleInstalled);
+    window.addEventListener(APP_INSTALL_REQUEST_EVENT, handleInstallRequest);
+
+    let timer: number | undefined;
+    if (sharedArticle && platform.kind !== "other" && !getInstalled()) {
+      setVisible(true);
+    } else if (shouldOfferInstall(platform, getInstalled(), readDismissal())) {
+      timer = window.setTimeout(() => setVisible(true), 1400);
+    }
+
     return () => {
-      window.clearTimeout(timer);
+      if (timer !== undefined) window.clearTimeout(timer);
       window.removeEventListener("beforeinstallprompt", handleInstallPrompt);
       window.removeEventListener("appinstalled", handleInstalled);
+      window.removeEventListener(APP_INSTALL_REQUEST_EVENT, handleInstallRequest);
     };
-  }, [platform]);
+  }, [platform, sharedArticle]);
 
   const dismiss = () => {
     localStorage.setItem(DISMISSAL_KEY, Date.now().toString());
@@ -113,7 +128,9 @@ const InstallPrompt = () => {
                 </div>
                 <h2 className="mt-0.5 font-body text-base font-bold">Installez Infoslight.cd</h2>
                 <p className="mt-1 text-xs leading-relaxed text-muted-foreground">
-                  Accédez à l’actualité depuis votre écran d’accueil, comme une application.
+                  {sharedArticle
+                    ? "Installez l’application sur votre écran d’accueil pour retrouver cet article."
+                    : "Accédez à l’actualité depuis votre écran d’accueil, comme une application."}
                 </p>
               </div>
               <button

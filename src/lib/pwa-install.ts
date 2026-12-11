@@ -5,6 +5,15 @@ export type MobilePlatform = {
 };
 
 export const INSTALL_DISMISSAL_DURATION_MS = 7 * 24 * 60 * 60 * 1000;
+export const APP_INSTALL_REQUEST_EVENT = "infoslight:request-install";
+
+export function requestAppInstall() {
+  window.dispatchEvent(new Event(APP_INSTALL_REQUEST_EVENT));
+}
+
+export function isSharedArticleLink(search: string) {
+  return Boolean(new URLSearchParams(search).get("article")?.trim());
+}
 
 export function detectMobilePlatform(
   userAgent: string,

@@ -8,6 +8,7 @@ import { formatDistanceToNow } from "date-fns";
 import { fr } from "date-fns/locale";
 import { useAuth } from "@/hooks/useAuth";
 import { toast } from "sonner";
+import { requestAppInstall } from "@/lib/pwa-install";
 
 type Article = Tables<"articles">;
 
@@ -209,11 +210,6 @@ const ArticleDetail = ({
     window.open(links[platform], "_blank", "noopener,noreferrer");
   };
 
-  const copyLink = () => {
-    navigator.clipboard.writeText(window.location.origin + "/?article=" + article.id);
-    toast.success("Lien copié !");
-  };
-
   return (
     <motion.div
       initial={{ opacity: 0, x: 50 }}
@@ -290,7 +286,12 @@ const ArticleDetail = ({
 
           <div className="flex-1" />
 
-          <button onClick={copyLink} className="p-2 rounded-full hover:bg-secondary transition-colors">
+          <button
+            onClick={requestAppInstall}
+            className="p-2 rounded-full hover:bg-secondary transition-colors"
+            aria-label="Installer l’application Infoslight"
+            title="Installer l’application"
+          >
             <Share2 className="w-5 h-5 text-muted-foreground" />
           </button>
         </div>

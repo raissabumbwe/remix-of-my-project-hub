@@ -1,8 +1,11 @@
-import { describe, expect, it } from "vitest";
+import { describe, expect, it, vi } from "vitest";
 import {
+  APP_INSTALL_REQUEST_EVENT,
   detectMobilePlatform,
   INSTALL_DISMISSAL_DURATION_MS,
   isInstalledPwa,
+  isSharedArticleLink,
+  requestAppInstall,
   shouldOfferInstall,
   shouldRegisterAppWorker,
 } from "@/lib/pwa-install";
@@ -38,6 +41,20 @@ describe("Détection de l’appareil pour l’installation", () => {
     const dismissedAt = 1_000_000;
     expect(shouldOfferInstall(platform, false, dismissedAt, dismissedAt + INSTALL_DISMISSAL_DURATION_MS - 1)).toBe(false);
     expect(shouldOfferInstall(platform, false, dismissedAt, dismissedAt + INSTALL_DISMISSAL_DURATION_MS)).toBe(true);
+  });
+
+  it("reconnaît uniquement les liens contenant un article partagé", () => {
+    expect(isSharedArticleLink("?article=123e4567-e89b-12d3-a456-426614174000")).toBe(true);
+    expect(isSharedArticleLink("?article=")).toBe(false);
+    expect(isSharedArticleLink("")).toBe(false);
+  });
+
+  it("émet la demande d’installation déclenchée par le bouton de l’article", () => {
+    const listener = vi.fn();
+    window.addEventListener(APP_INSTALL_REQUEST_EVENT, listener);
+    requestAppInstall();
+    window.removeEventListener(APP_INSTALL_REQUEST_EVENT, listener);
+    expect(listener).toHaveBeenCalledOnce();
   });
 });
 
