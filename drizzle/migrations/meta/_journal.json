@@ -8,6 +8,13 @@
       "when": 1796633930141,
       "tag": "0000_live_standby_settings",
       "breakpoints": true
+    },
+    {
+      "idx": 1,
+      "version": "7",
+      "when": 1797000448385,
+      "tag": "0001_tighten_public_policies",
+      "breakpoints": true
     }
   ]
 }
