@@ -2,7 +2,7 @@ import { useState } from "react";
 import { motion } from "framer-motion";
 import { Loader2, Eye, EyeOff } from "lucide-react";
 import { supabase } from "@/integrations/supabase/client";
-import logo from "@/assets/logo-infoslight-transparent.png.asset.json";
+import logo from "@/assets/logo-infoslight-lumiere.png.asset.json";
 import { toast } from "sonner";
 
 interface AuthPageProps {
@@ -62,7 +62,7 @@ const AuthPage = ({ onSuccess }: AuthPageProps) => {
     <motion.div
       initial={{ opacity: 0 }}
       animate={{ opacity: 1 }}
-      className="fixed inset-0 z-40 bg-[#6b7280] flex flex-col"
+      className="fixed inset-0 z-40 bg-[hsl(var(--auth-surface))] flex flex-col"
     >
       <div className="flex-1 flex flex-col items-center justify-center px-6">
         <img src={logo.url} alt="Infoslight" className="h-20 object-contain mb-6" />

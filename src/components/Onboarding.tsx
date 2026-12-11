@@ -1,7 +1,7 @@
 import { useState, useEffect } from "react";
 
 import { motion, AnimatePresence } from "framer-motion";
-import logo from "@/assets/logo-infoslight-transparent.png.asset.json";
+import logo from "@/assets/logo-infoslight-lumiere.png.asset.json";
 
 interface OnboardingProps {
   onComplete: () => void;
@@ -15,7 +15,7 @@ const SplashScreen = ({ onNext }: { onNext: () => void }) => {
 
   return (
     <motion.div
-      className="fixed inset-0 z-50 flex flex-col items-center justify-center bg-[#6b7280]"
+      className="fixed inset-0 z-50 flex flex-col items-center justify-center bg-[hsl(var(--auth-surface))]"
       initial={{ opacity: 0 }}
       animate={{ opacity: 1 }}
       exit={{ opacity: 0, scale: 0.95 }}
