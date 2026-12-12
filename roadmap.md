@@ -10,3 +10,4 @@
 - [x] Utiliser le logo transparent pour les icônes Android, iOS et le favicon.
 - [x] Empêcher le cache PWA de perturber les aperçus et vérifier les deux parcours d’installation (installation native Android simulée ; aucun appareil physique disponible).
 - [x] Afficher l’installation depuis le bouton de partage et à l’ouverture d’un article partagé, sans copie automatique du lien (vérifié sur Android/iOS simulés).
+- [x] Afficher l’installation en plein écran bleu avec le message d’installation obligatoire et le lien qui ouvre l’application une fois installée.

@@ -1,6 +1,7 @@
 import { useEffect, useMemo, useState } from "react";
 import { AnimatePresence, motion } from "framer-motion";
-import { Check, Download, MoreVertical, PlusSquare, Share2, Smartphone, X } from "lucide-react";
+import { Check, Download, MoreVertical, PlusSquare, Share2, Smartphone } from "lucide-react";
+import logo from "@/assets/logo-infoslight-lumiere.png.asset.json";
 import {
   APP_INSTALL_REQUEST_EVENT,
   detectMobilePlatform,
@@ -108,59 +109,45 @@ const InstallPrompt = () => {
   return (
     <AnimatePresence>
       {visible && (
-        <motion.aside
-          initial={{ opacity: 0, y: -24, scale: 0.97 }}
-          animate={{ opacity: 1, y: 0, scale: 1 }}
-          exit={{ opacity: 0, y: -18, scale: 0.98 }}
-          transition={{ type: "spring", stiffness: 360, damping: 28 }}
-          className="fixed left-4 right-4 top-4 z-[80] mx-auto max-w-md safe-top"
-          aria-label="Installer l’application Infoslight"
+        <motion.div
+          initial={{ opacity: 0 }}
+          animate={{ opacity: 1 }}
+          exit={{ opacity: 0 }}
+          transition={{ duration: 0.25 }}
+          role="dialog"
+          aria-modal="true"
+          aria-label="Installation de l’application Infoslight requise"
+          className="fixed inset-0 z-[80] overflow-y-auto bg-[hsl(var(--auth-surface))] safe-top"
         >
-          <div className="overflow-hidden rounded-2xl border border-border bg-card text-card-foreground shadow-elevated">
-            <div className="flex items-start gap-3 p-4">
-              <div className="flex h-14 w-14 shrink-0 items-center justify-center rounded-xl bg-secondary">
-                <img src="/pwa-192x192.png" alt="Infoslight.cd" className="h-12 w-12 object-contain" />
-              </div>
-              <div className="min-w-0 flex-1">
-                <div className="flex items-center gap-1.5 text-[11px] font-semibold uppercase tracking-wide text-primary">
-                  <Smartphone className="h-3.5 w-3.5" />
-                  {platform.label} détecté
-                </div>
-                <h2 className="mt-0.5 font-body text-base font-bold">Installez Infoslight.cd</h2>
-                <p className="mt-1 text-xs leading-relaxed text-muted-foreground">
-                  {sharedArticle
-                    ? "Installez l’application sur votre écran d’accueil pour retrouver cet article."
-                    : "Accédez à l’actualité depuis votre écran d’accueil, comme une application."}
-                </p>
-              </div>
-              <button
-                type="button"
-                onClick={dismiss}
-                className="rounded-full p-1.5 text-muted-foreground transition-colors hover:bg-secondary hover:text-foreground"
-                aria-label="Fermer l’invitation d’installation"
-              >
-                <X className="h-4 w-4" />
-              </button>
+          <div className="mx-auto flex min-h-full w-full max-w-md flex-col justify-center gap-5 px-6 py-10 text-center">
+            <img src={logo.url} alt="Infoslight.cd" className="mx-auto h-16 w-auto object-contain" />
+
+            <div className="inline-flex items-center justify-center gap-1.5 text-[11px] font-semibold uppercase tracking-wide text-white/70">
+              <Smartphone className="h-3.5 w-3.5" />
+              {platform.label} détecté
             </div>
 
-            <div className="flex gap-2 px-4 pb-4">
-              <button
-                type="button"
-                onClick={install}
-                disabled={installing}
-                className="flex flex-1 items-center justify-center gap-2 rounded-xl bg-primary px-4 py-2.5 text-xs font-bold text-primary-foreground transition-opacity disabled:opacity-60"
-              >
-                <Download className="h-4 w-4" />
-                {installing ? "Installation…" : deferredPrompt ? "Installer maintenant" : "Voir les étapes"}
-              </button>
-              <button
-                type="button"
-                onClick={dismiss}
-                className="rounded-xl bg-secondary px-4 py-2.5 text-xs font-semibold text-secondary-foreground"
-              >
-                Plus tard
-              </button>
-            </div>
+            <h1 className="font-body text-2xl font-bold leading-snug text-white">
+              L’application doit être installée pour être utilisée
+            </h1>
+
+            <p className="text-sm leading-relaxed text-white/85">
+              {sharedArticle
+                ? "Cet article est réservé à l’application Infoslight.cd. "
+                : ""}
+              Une fois installée, ce lien ne s’ouvrira plus dans le navigateur :
+              il lancera directement l’application mobile depuis votre écran d’accueil.
+            </p>
+
+            <button
+              type="button"
+              onClick={install}
+              disabled={installing}
+              className="flex w-full items-center justify-center gap-2 rounded-2xl bg-white px-5 py-4 text-sm font-bold text-[hsl(var(--auth-surface))] shadow-lg transition-opacity disabled:opacity-60"
+            >
+              <Download className="h-5 w-5" />
+              {installing ? "Installation…" : deferredPrompt ? "Installer maintenant" : "Voir les étapes"}
+            </button>
 
             <AnimatePresence initial={false}>
               {showGuide && (
@@ -168,31 +155,31 @@ const InstallPrompt = () => {
                   initial={{ height: 0, opacity: 0 }}
                   animate={{ height: "auto", opacity: 1 }}
                   exit={{ height: 0, opacity: 0 }}
-                  className="border-t border-border bg-secondary/60"
+                  className="overflow-hidden rounded-2xl border border-white/15 bg-white/10"
                 >
                   {platform.kind === "ios" ? (
-                    <ol className="space-y-2.5 p-4 text-xs text-secondary-foreground">
-                      <li className="flex items-center gap-2.5">
-                        <Share2 className="h-4 w-4 shrink-0 text-primary" />
+                    <ol className="space-y-3 p-5 text-left text-sm text-white/90">
+                      <li className="flex items-center gap-3">
+                        <Share2 className="h-4 w-4 shrink-0 text-white" />
                         <span>Dans Safari, touchez <strong>Partager</strong>.</span>
                       </li>
-                      <li className="flex items-center gap-2.5">
-                        <PlusSquare className="h-4 w-4 shrink-0 text-primary" />
+                      <li className="flex items-center gap-3">
+                        <PlusSquare className="h-4 w-4 shrink-0 text-white" />
                         <span>Choisissez <strong>Sur l’écran d’accueil</strong>.</span>
                       </li>
-                      <li className="flex items-center gap-2.5">
-                        <Check className="h-4 w-4 shrink-0 text-primary" />
+                      <li className="flex items-center gap-3">
+                        <Check className="h-4 w-4 shrink-0 text-white" />
                         <span>Touchez <strong>Ajouter</strong> pour confirmer.</span>
                       </li>
                     </ol>
                   ) : (
-                    <ol className="space-y-2.5 p-4 text-xs text-secondary-foreground">
-                      <li className="flex items-center gap-2.5">
-                        <MoreVertical className="h-4 w-4 shrink-0 text-primary" />
+                    <ol className="space-y-3 p-5 text-left text-sm text-white/90">
+                      <li className="flex items-center gap-3">
+                        <MoreVertical className="h-4 w-4 shrink-0 text-white" />
                         <span>Ouvrez le menu de votre navigateur.</span>
                       </li>
-                      <li className="flex items-center gap-2.5">
-                        <Download className="h-4 w-4 shrink-0 text-primary" />
+                      <li className="flex items-center gap-3">
+                        <Download className="h-4 w-4 shrink-0 text-white" />
                         <span>Choisissez <strong>Installer l’application</strong> ou <strong>Ajouter à l’écran d’accueil</strong>.</span>
                       </li>
                     </ol>
@@ -200,8 +187,16 @@ const InstallPrompt = () => {
                 </motion.div>
               )}
             </AnimatePresence>
+
+            <button
+              type="button"
+              onClick={dismiss}
+              className="mx-auto text-xs font-medium text-white/60 underline underline-offset-4"
+            >
+              Plus tard
+            </button>
           </div>
-        </motion.aside>
+        </motion.div>
       )}
     </AnimatePresence>
   );
